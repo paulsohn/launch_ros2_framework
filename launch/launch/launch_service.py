@@ -57,6 +57,7 @@ class LaunchService:
         argv: Optional[Iterable[Text]] = None,
         noninteractive: bool = False,
         debug: bool = False,
+        dry_run: bool = False,
         log_file_name: str = 'launch.log'
     ) -> None:
         """
@@ -66,6 +67,7 @@ class LaunchService:
         :param: noninteractive if True (not default), this service will assume it has
             no terminal associated e.g. it is being executed from a non interactive script
         :param: debug if True (not default), asyncio and the logger are set up for debug
+        :param: dry_run if True (not default), the launch service will resolve the launch file but not actually execute any processes
         """
         # Setup logging and debugging.
         launch.logging.launch_config.level = logging.DEBUG if debug else logging.INFO
@@ -82,7 +84,7 @@ class LaunchService:
         self.__argv = argv if argv is not None else []
 
         # Setup context and register a built-in event handler for bootstrapping.
-        self.__context = LaunchContext(argv=self.__argv, noninteractive=noninteractive)
+        self.__context = LaunchContext(argv=self.__argv, noninteractive=noninteractive, dry_run=dry_run)
         self.__context.register_event_handler(OnIncludeLaunchDescription())
         self.__context.register_event_handler(OnShutdown(on_shutdown=self.__on_shutdown))
 

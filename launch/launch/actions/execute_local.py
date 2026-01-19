@@ -557,6 +557,16 @@ class ExecuteLocal(Action):
                 cwd,
                 'True' if env is not None else 'False'
             ))
+        
+        if context.dry_run:
+            self.__logger.info(
+                "dry_run is set to True, not executing process '{}'. cmd='{}'".format(
+                    process_event_args['name'],
+                    ' '.join(filter(lambda part: part.strip(), cmd))
+                )
+            )
+            self.__cleanup()
+            return
 
         emulate_tty = self.__emulate_tty
         if 'emulate_tty' in context.launch_configurations:

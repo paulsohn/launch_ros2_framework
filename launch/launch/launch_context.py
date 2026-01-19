@@ -43,7 +43,8 @@ class LaunchContext:
         self,
         *,
         argv: Optional[Iterable[Text]] = None,
-        noninteractive: bool = False
+        noninteractive: bool = False,
+        dry_run: bool = False
     ) -> None:
         """
         Create a LaunchContext.
@@ -51,9 +52,11 @@ class LaunchContext:
         :param: argv stored in the context for access by the entities, None results in []
         :param: noninteractive if True (not default), this service will assume it has
             no terminal associated e.g. it is being executed from a non interactive script
+        :param: dry_run if True, entities should avoid performing any action with side effects
         """
         self.__argv = argv if argv is not None else []
         self.__noninteractive = noninteractive
+        self.__dry_run = dry_run
 
         self._event_queue: asyncio.Queue[Event] = asyncio.Queue()
         self._event_handlers: Deque[BaseEventHandler] = collections.deque()
@@ -75,6 +78,11 @@ class LaunchContext:
         self.__asyncio_loop: Optional[asyncio.AbstractEventLoop] = None
 
         self.__logger = launch.logging.get_logger(__name__)
+
+    @property
+    def dry_run(self) -> bool:
+        """Getter for dry_run."""
+        return self.__dry_run
 
     @property
     def argv(self) -> Union[Iterable[Text], List[Text]]:
